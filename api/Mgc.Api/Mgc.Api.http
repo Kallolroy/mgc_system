@@ -1,0 +1,188 @@
+@baseUrl = http://localhost:5006
+@token = replace-with-access-token
+@flatId = 1
+@periodId = 1
+@meterId = 1
+@staffId = 1
+@inventoryItemId = 1
+
+### Health
+GET {{baseUrl}}/api/health
+
+### Bootstrap the first administrator only (requires Bootstrap__Key)
+POST {{baseUrl}}/api/auth/bootstrap
+X-MGC-Setup-Key: replace-with-setup-key
+Content-Type: application/json
+
+{
+  "userName": "association-admin",
+  "password": "replace-with-a-unique-password-of-at-least-12-characters",
+  "fullName": "Association Administrator"
+}
+
+### Sign in
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "userName": "association-admin",
+  "password": "replace-with-password"
+}
+
+### Current account profile
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### List buildings and flats (staff)
+GET {{baseUrl}}/api/buildings
+Authorization: Bearer {{token}}
+
+###
+GET {{baseUrl}}/api/flats
+Authorization: Bearer {{token}}
+
+### Create a contact and assign it to a flat (staff)
+POST {{baseUrl}}/api/contacts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "Example Owner",
+  "phone": "+8801000000000",
+  "email": "owner@example.com",
+  "isActive": true
+}
+
+###
+POST {{baseUrl}}/api/flats/{{flatId}}/contacts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "contactId": 1,
+  "relationshipType": "OWNER",
+  "isPrimary": true,
+  "startDate": "2026-01-01"
+}
+
+### Read-only owner-scoped data (FlatOwner token)
+GET {{baseUrl}}/api/my/flat
+Authorization: Bearer {{token}}
+
+###
+GET {{baseUrl}}/api/my/service-charges
+Authorization: Bearer {{token}}
+
+###
+GET {{baseUrl}}/api/my/gas-bills
+Authorization: Bearer {{token}}
+
+###
+GET {{baseUrl}}/api/my/payments
+Authorization: Bearer {{token}}
+
+### Generate bills for a billing period (staff)
+POST {{baseUrl}}/api/service-charges/bills/generate?periodId={{periodId}}
+Authorization: Bearer {{token}}
+
+###
+POST {{baseUrl}}/api/gas/bills/generate?periodId={{periodId}}
+Authorization: Bearer {{token}}
+
+### Record service-charge and gas payments (staff)
+POST {{baseUrl}}/api/service-charges/payments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "flatId": {{flatId}},
+  "billingPeriodId": {{periodId}},
+  "transactionDate": "2026-01-15",
+  "amount": 1000,
+  "receiptNumber": "SC-EXAMPLE-001"
+}
+
+###
+POST {{baseUrl}}/api/gas/payments
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "flatId": {{flatId}},
+  "billingPeriodId": {{periodId}},
+  "transactionDate": "2026-01-15",
+  "amount": 500,
+  "receiptNumber": "GAS-EXAMPLE-001"
+}
+
+### Record and list a gas reading (staff)
+POST {{baseUrl}}/api/gas/readings
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "meterId": {{meterId}},
+  "readingDate": "2026-01-31",
+  "readingValue": 123.456,
+  "remarks": "Month-end reading"
+}
+
+###
+GET {{baseUrl}}/api/gas/readings?meterId={{meterId}}
+Authorization: Bearer {{token}}
+
+### Inventory stock movement (staff)
+POST {{baseUrl}}/api/inventory/items/{{inventoryItemId}}/movements
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "inventoryItemId": {{inventoryItemId}},
+  "movementType": "ADDITION",
+  "quantity": 2,
+  "movementDate": "2026-01-15",
+  "responsiblePerson": "Association office"
+}
+
+### Staff attendance and salary (staff)
+POST {{baseUrl}}/api/staff/{{staffId}}/attendance
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "staffId": {{staffId}},
+  "attendanceDate": "2026-01-15",
+  "attendanceStatusCode": "P"
+}
+
+###
+POST {{baseUrl}}/api/staff/{{staffId}}/salaries
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "staffId": {{staffId}},
+  "billingPeriodId": {{periodId}},
+  "paymentDate": "2026-01-15",
+  "amount": 25000
+}
+
+### Send a bill reminder (staff; requires configured provider for delivery)
+POST {{baseUrl}}/api/notifications
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "flatId": {{flatId}},
+  "billingPeriodId": {{periodId}},
+  "channel": "SMS",
+  "messageType": "SERVICE_CHARGE"
+}
+
+### View and export a report
+GET {{baseUrl}}/api/reports/financial?periodId={{periodId}}
+Authorization: Bearer {{token}}
+
+###
+GET {{baseUrl}}/api/reports/financial/export?format=csv&periodId={{periodId}}
+Authorization: Bearer {{token}}
